@@ -37,7 +37,7 @@ Wave::Wave(unsigned height, unsigned width,
     min_abs_half_plogp(get_min_abs_half(plogp_patterns_frequencies)),
     is_impossible(false), nb_patterns(patterns_frequencies.size()),
     data(width * height, nb_patterns, 1), width(width), height(height),
-    size(height * width), seed(seed), mutexes(height * width) {
+    size(height * width), seed(seed) {
   // Initialize the memoisation of entropy.
   double base_entropy = 0;
   double base_s = 0;

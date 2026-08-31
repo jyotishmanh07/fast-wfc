@@ -1,4 +1,4 @@
-# fast-wfc (omp/propagate)
+# fast-wfc (omp/propagate_tasks)
 
 This branch tries to optimize the propagate function without omp tasks.
 
@@ -35,6 +35,4 @@ or you can call our benchmarks scripts with
 
 # Changes
 
-- Modified `src/include/wave.hpp`: Add list of mutexes to the attributes of Wave.
-- Modified `src/include/wave.cpp`: replace queue with map for storing jobs. 
-- Modified `src/lib/propagator.cpp: propagate()`: Add openmp regions for parallel processing of jobs
+- Modified `src/lib/propagator.cpp:`: Add `propgate_inner` and use jobs for processing jobs.
