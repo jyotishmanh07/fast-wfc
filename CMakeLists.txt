@@ -8,7 +8,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   message(STATUS "Setting build type to '${DEFAULT_BUILD_TYPE}' as none was specified.")
   set(CMAKE_BUILD_TYPE "${DEFAULT_BUILD_TYPE}" CACHE STRING "Choose the type of build." FORCE)
 endif()
-
+find_package(OpenMP REQUIRED)
 include(GNUInstallDirs)
 
 set(SOURCE_FILES src/lib/wave.cpp src/lib/propagator.cpp src/lib/wfc.cpp)
@@ -18,6 +18,8 @@ add_library(${PROJECT_NAME} SHARED ${SOURCE_FILES})
 
 set(LIBRARY_OUTPUT_PATH lib CACHE PATH "Build directory" FORCE)
 
+target_link_libraries(${PROJECT_NAME}_static PRIVATE OpenMP::OpenMP_CXX)
+target_link_libraries(${PROJECT_NAME} PRIVATE OpenMP::OpenMP_CXX)
 target_include_directories(${PROJECT_NAME}_static PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/include>)
 

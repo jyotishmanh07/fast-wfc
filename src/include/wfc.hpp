@@ -17,6 +17,7 @@ private:
    * The random number generator.
    */
   std::minstd_rand gen;
+  int seed;
 
   /**
    * The distribution of the patterns as given in input.
@@ -45,20 +46,19 @@ private:
    */
   Array2D<unsigned> wave_to_output() const noexcept;
 
-  Node mpi_node;
 public:
   /**
    * Basic constructor initializing the algorithm.
    */
   WFC(bool periodic_output, int seed, std::vector<double> patterns_frequencies,
-      Propagator::PropagatorState propagator, Node mpi_node)
+      Propagator::PropagatorState propagator, unsigned wave_height,
+      unsigned wave_width)
     noexcept;
 
-  ~WFC();
   /**
    * Run the algorithm, and return a result if it succeeded.
    */
-  std::pair<bool, Array2D<unsigned>> run() noexcept;
+  std::optional<Array2D<unsigned>> run() noexcept;
 
   /**
    * Return value of observe.
@@ -90,6 +90,4 @@ public:
   }
 };
 
-void init_types(Node& mpi_node);
-void free_types(Node& mpi_node);
 #endif // FAST_WFC_WFC_HPP_

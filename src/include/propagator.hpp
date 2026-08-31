@@ -6,6 +6,11 @@
 #include <tuple>
 #include <vector>
 #include <array>
+#include <shared_mutex>
+#include <unordered_map>
+#include <condition_variable>
+#include <optional>
+#include <iostream>
 
 class Wave;
 
@@ -44,7 +49,10 @@ private:
    * The tuple should be propagated when wave.get(y, x, pattern) is set to
    * false.
    */
-  std::vector<std::tuple<unsigned, unsigned, unsigned>> propagating;
+  //std::vector<std::tuple<unsigned, unsigned, unsigned>> propagating;
+  std::unordered_map<unsigned, std::vector<std::tuple<unsigned, unsigned, unsigned>>> propagating;
+  unsigned active_threads = 0;
+  std::mutex propagating_mutex{};
 
   /**
    * compatible.get(y, x, pattern)[direction] contains the number of patterns
@@ -80,14 +88,22 @@ public:
   void add_to_propagator(unsigned y, unsigned x, unsigned pattern) noexcept {
     // All the direction are set to 0, since the pattern cannot be set in (y,x).
     std::array<int, 4> temp = {};
+    unsigned i = x + y * wave_width;
     compatible.get(y, x, pattern) = temp;
-    propagating.emplace_back(y, x, pattern);
+    {
+        std::unique_lock l{propagating_mutex};
+        if(propagating.count(i) == 0) {
+            propagating.insert(std::make_pair(i, std::vector{std::make_tuple(y, x, pattern)}));
+        } else {
+            propagating[i].emplace_back(y, x, pattern);
+        }
+    }
   }
 
   /**
    * Propagate the information given with add_to_propagator.
    */
-  void propagate(Wave &wave) noexcept;
+  void propagate(Wave &wave);
 };
 
 #endif // FAST_WFC_PROPAGATOR_HPP_

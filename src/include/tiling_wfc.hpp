@@ -368,7 +368,7 @@ public:
         wfc(options.periodic_output, seed, get_tiles_weights(tiles),
             generate_propagator(neighbors, tiles, id_to_oriented_tile,
                                 oriented_tile_ids),
-            setup_node(options.periodic_output, seed, height, width)),
+            height, width),
         height(height), width(width) {}
 
   /**
@@ -389,12 +389,12 @@ public:
   /**
    * Run the tiling wfc and return the result if the algorithm succeeded
    */
-  std::pair<bool, Array2D<T>> run() {
+  std::optional<Array2D<T>> run() {
     auto a = wfc.run();
-    if (!a.first) {
-      return a;
+    if (a == std::nullopt) {
+      return std::nullopt;
     }
-    return std::make_pair(true, id_to_tiling(a.second));
+    return id_to_tiling(*a);
   }
 };
 

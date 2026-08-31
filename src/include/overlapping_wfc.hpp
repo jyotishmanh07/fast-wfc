@@ -74,7 +74,7 @@ private:
           &propagator) noexcept
       : input(input), options(options), patterns(patterns.first),
         wfc(options.periodic_output, seed, patterns.second, propagator,
-            setup_node(options.periodic_output, seed, options.get_wave_height(), options.get_wave_width())) {
+            options.get_wave_height(), options.get_wave_width()) {
     // If necessary, the ground is set.
     if (options.ground) {
       init_ground(wfc, input, patterns.first, options);

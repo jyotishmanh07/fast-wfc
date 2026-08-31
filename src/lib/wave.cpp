@@ -1,6 +1,7 @@
 #include "wave.hpp"
 
 #include <limits>
+#include <iostream>
 
 namespace {
 
@@ -30,13 +31,13 @@ double get_min_abs_half(const std::vector<double> &v) noexcept {
 } // namespace
 
 Wave::Wave(unsigned height, unsigned width,
-     const std::vector<double> &patterns_frequencies) noexcept
+     const std::vector<double> &patterns_frequencies, int seed) noexcept
   : patterns_frequencies(patterns_frequencies),
     plogp_patterns_frequencies(get_plogp(patterns_frequencies)),
     min_abs_half_plogp(get_min_abs_half(plogp_patterns_frequencies)),
     is_impossible(false), nb_patterns(patterns_frequencies.size()),
-    data(mpi_node.global_width * mpi_node.global_height, nb_patterns, 1), width(mpi_node.global_width), height(mpi_node.global_height),
-    size(height * width), mpi_node(mpi_node) {
+    data(width * height, nb_patterns, 1), width(width), height(height),
+    size(height * width), seed(seed), mutexes(height * width) {
   // Initialize the memoisation of entropy.
   double base_entropy = 0;
   double base_s = 0;
@@ -77,46 +78,63 @@ void Wave::set(unsigned index, unsigned pattern, bool value) noexcept {
   }
 }
 
-ENTRO_MIN_PAIR Wave::get_min_entropy(std::minstd_rand &gen) const noexcept {
-    ENTRO_MIN_PAIR res{-1, -1, std::numeric_limits<double>::infinity()};
-    res.node = mpi_node.rank;
+
+int Wave::get_min_entropy(std::minstd_rand &gen) const noexcept {
     if (is_impossible) {
-        res.location = -2;
-    } else {
-        //std::uniform_real_distribution<> dis(0, min_abs_half_plogp);
-        // The minimum entropy (plus a small noise)
-        for(unsigned y = 0; y < mpi_node.local_height; ++y) {
-            for(unsigned x = 0; x < mpi_node.local_width; ++x) {
-                // If the cell is decided, we do not compute the entropy (which is equal
-                // to 0).
-                unsigned i = (mpi_node.global_offset_x + x) * mpi_node.global_width + (y + mpi_node.global_offset_y);
-                double nb_patterns_local = memoisation.nb_patterns[i];
-                if (nb_patterns_local == 1) {
-                    continue;
-                }
+        return -2;
+    }
 
-                // Otherwise, we take the memoised entropy.
-                double entropy = memoisation.entropy[i];
+    // The minimum entropy (plus a small noise)
+    double min = std::numeric_limits<double>::infinity();
+    int argmin = -1;
 
-                // We first check if the entropy is less than the minimum.
-                // This is important to reduce noise computation (which is not
-                // negligible).
-                if (entropy <= res.value) {
+    //#pragma omp parallel
+    {
+        double local_min = std::numeric_limits<double>::infinity();
+        int local_argmin = -1;
 
-                    // Then, we add noise to decide randomly which will be chosen.
-                    // noise is smaller than the smallest p * log(p), so the minimum entropy
-                    // will always be chosen.
-                    size_t hash = std::hash<size_t>{}(std::hash<double>{}(entropy + (i ^ mpi_node.seed)));
-                    double noise = (hash / (SIZE_MAX * 1.0)) * min_abs_half_plogp;
-                    if (entropy + noise < res.value) {
-                        res.value = entropy + noise;
-                        res.location = i;
-                    }
+        //#pragma omp for
+        for (unsigned i = 0; i < size; i++) {
+
+            // If the cell is decided, we do not compute the entropy (which is equal
+            // to 0).
+            double nb_patterns_local = memoisation.nb_patterns[i];
+            if (nb_patterns_local == 1) {
+                continue;
+            }
+
+            // Otherwise, we take the memoised entropy.
+            double entropy = memoisation.entropy[i];
+
+            // We first check if the entropy is less than the minimum.
+            // This is important to reduce noise computation (which is not
+            // negligible).
+            if (entropy <= local_min) {
+
+                // Then, we add noise to decide randomly which will be chosen.
+                // noise is smaller than the smallest p * log(p), so the minimum entropy
+                // will always be chosen.
+                //double noise2 = dis(gen);
+                size_t hash = std::hash<size_t>{}(std::hash<double>{}(entropy + (i ^ seed)));
+                double noise = (hash / (SIZE_MAX * 1.0)) * min_abs_half_plogp;
+                if (entropy + noise < local_min) {
+                    local_min = entropy + noise;
+                    local_argmin = i;
                 }
             }
         }
+
+        //#pragma omp critical
+        {
+            if(local_min < min || (local_min == min && local_argmin < argmin)) {
+                min = local_min;
+                argmin = local_argmin;
+            }
+        };
     }
-    ENTRO_MIN_PAIR min;
-    MPI_Allreduce(&res, &min, 1, mpi_node.MPI_ENTRO_MIN_PAIR, mpi_node.MPI_ENTRO_MIN_OP, mpi_node.comm);
-    return min;
+
+    //#pragma omp barrier
+    {
+        return argmin;
+    };
 }

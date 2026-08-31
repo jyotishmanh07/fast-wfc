@@ -1,47 +1,40 @@
-# fast-wfc
+# fast-wfc (omp/propagate)
 
-An implementation of [Wave Function Collapse](https://github.com/mxgmn/WaveFunctionCollapse) with a focus on performance.
-It was called fast-wfc because at the time it introduced optimizations improving the execution time by an order of magnitude.
+This branch tries to optimize the propagate function without omp tasks.
 
-[Rust bindings](https://github.com/rickyhan/fastwfc-rs)
+# Build
 
-# Requirements
-
-You need a C++-17 compatible compiler, and CMake installed.
-
-# Install the library
+You first need to build the wfc library. For that go into the root of the project and execute the following commands:
 
 ```
-git clone https://github.com/math-fehr/fast-wfc && cd fast-wfc/
-cmake .
-make install
-```
-
-will install the library `fastwfc` and `fastwfc_static` using CMake:
-
-# Run the examples
-
-```
-cd example/
 cmake .
 make
-./wfc_demo
 ```
 
-will execute WFC on the examples defined in `example/samples.xml`, and will put the results in `example/results`.
+After that the library can be used in applications. In our case, you want to use the example program.
 
-# Third-parties library
+```
+cd example/ 
+cmake .
+make
+```
 
-The files in `example/src/include/external/` come from:
-* RapidXML [https://github.com/dwd/rapidxml](https://github.com/dwd/rapidxml)
-* stb Library [https://github.com/nothings/stb](https://github.com/nothings/stb)
+The program can be called with the following arguments:
 
-# Image samples
+```
+./wfc_omp_benchmarks <width:int> <height:int> <tileset:{0,1}> <seed:int> <print:{0,1}>
+./wfc_omp_benchmarks 10 10 0 0 1
+```
 
-The image samples come from [https://github.com/mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)
+or you can call our benchmarks scripts with
 
-# Licence 
+```
+./scripts/scaling_analysis1.sh
+./scripts/scaling_analysis2.sh
+```
 
-Copyright (c) 2018-2019 Mathieu Fehr and Nathanaël Courant.
+# Changes
 
-MIT License, see `LICENSE` for further details.
+- Modified `src/include/wave.hpp`: Add list of mutexes to the attributes of Wave.
+- Modified `src/include/wave.cpp`: replace queue with map for storing jobs. 
+- Modified `src/lib/propagator.cpp: propagate()`: Add openmp regions for parallel processing of jobs

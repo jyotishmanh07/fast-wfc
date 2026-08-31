@@ -4,7 +4,7 @@
 #include "utils/array2D.hpp"
 #include <random>
 #include <vector>
-#include "mpi_node.hpp"
+#include <mutex>
 
 /**
  * Struct containing the values needed to compute the entropy of all the cells.
@@ -64,8 +64,11 @@ private:
    */
   Array2D<uint8_t> data;
 
-  Node mpi_node;
+  int seed;
+
 public:
+
+    std::vector<std::mutex> mutexes;
   /**
    * The size of the wave.
    */
@@ -77,7 +80,7 @@ public:
    * Initialize the wave with every cell being able to have every pattern.
    */
   Wave(unsigned height, unsigned width,
-       const std::vector<double> &patterns_frequencies) noexcept;
+       const std::vector<double> &patterns_frequencies, int seed) noexcept;
 
   /**
    * Return true if pattern can be placed in cell index.
@@ -110,7 +113,7 @@ public:
    * If there is a contradiction in the wave, return -2.
    * If every cell is decided, return -1.
    */
-  ENTRO_MIN_PAIR get_min_entropy(std::minstd_rand &gen) const noexcept;
+  int get_min_entropy(std::minstd_rand &gen) const noexcept;
 
 };
 
