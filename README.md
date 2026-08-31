@@ -1,6 +1,6 @@
-# fast-wfc (omp/propagate_tasks)
+# fast-wfc (omp/entropy)
 
-This branch tries to optimize the propagate function without omp tasks.
+This branch optimizes the `get_min_entropy()` function with OpenMP.
 
 # Build
 
@@ -35,4 +35,4 @@ or you can call our benchmarks scripts with
 
 # Changes
 
-- Modified `src/lib/propagator.cpp:`: Add `propgate_inner` and use jobs for processing jobs.
+- Modified `src/lib/wave.cpp: get_min_entropy()`: Uses openmp to calculate the minimal entropy on multiple threads.

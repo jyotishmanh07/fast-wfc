@@ -4,8 +4,6 @@
 #include "utils/array2D.hpp"
 #include <random>
 #include <vector>
-#include <mutex>
-#include <iostream>
 
 /**
  * Struct containing the values needed to compute the entropy of all the cells.
@@ -68,7 +66,6 @@ private:
   int seed;
 
 public:
-
   /**
    * The size of the wave.
    */
@@ -115,21 +112,6 @@ public:
    */
   int get_min_entropy(std::minstd_rand &gen) const noexcept;
 
-  void print() {
-	for(unsigned y{0}; y < height; ++y) {
-	    for(unsigned x{0}; x < width; ++x) {
-	        unsigned count{0};
-		for(unsigned p{0}; p < nb_patterns; ++p) {
-		    if(get(y, x, p)) {
-		    	++count;
-		    }
-		}
-		std::cout << count << " ";
-	    }
-	    std::cout << std::endl;
-	}
-	std::cout << std::endl;
-  }
 };
 
 #endif // FAST_WFC_WAVE_HPP_

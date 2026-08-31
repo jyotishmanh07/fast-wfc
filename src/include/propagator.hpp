@@ -6,8 +6,6 @@
 #include <tuple>
 #include <vector>
 #include <array>
-#include <optional>
-#include <iostream>
 
 class Wave;
 
@@ -72,7 +70,7 @@ public:
         propagator_state(propagator_state), wave_width(wave_width),
         wave_height(wave_height), periodic_output(periodic_output),
         compatible(wave_height, wave_width, patterns_size) {
-	init_compatible();
+    init_compatible();
   }
 
   /**
@@ -81,7 +79,7 @@ public:
    */
   void add_to_propagator(unsigned y, unsigned x, unsigned pattern) noexcept {
     // All the direction are set to 0, since the pattern cannot be set in (y,x).
-    std::array<int, 4> temp = {0,0,0,0};
+    std::array<int, 4> temp = {};
     compatible.get(y, x, pattern) = temp;
     propagating.emplace_back(y, x, pattern);
   }
@@ -89,8 +87,7 @@ public:
   /**
    * Propagate the information given with add_to_propagator.
    */
-  void propagate(Wave &wave);
-  void propagate_inner(Wave &wave, unsigned y1, unsigned x1, unsigned pattern, unsigned level);
+  void propagate(Wave &wave) noexcept;
 };
 
 #endif // FAST_WFC_PROPAGATOR_HPP_

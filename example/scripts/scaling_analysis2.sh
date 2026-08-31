@@ -15,11 +15,11 @@
 MAX_THREADS=56
 
 echo "SCALING ANALYSIS TILESET 1"
-echo "threads,size100,size200,size300"
+echo "threads,size100,size200,size300,size400"
 
 for ((threads=1; threads<=MAX_THREADS; threads++))
 do
     export OMP_NUM_THREADS=$threads
     # Print the result to the CSV file
-    echo "$threads,$(./wfc_omp_benchmarks 100 100 1 8 0),$(./wfc_omp_benchmarks 200 200 1 8 0),$(./wfc_omp_benchmarks 300 300 1 8 0)"
+    echo "$threads,$(./wfc_omp_benchmarks 100 100 1 8 0),$(./wfc_omp_benchmarks 200 200 1 8 0),$(./wfc_omp_benchmarks 300 300 1 8 0),$(./wfc_omp_benchmarks 400 400 1 8 0)"
 done

@@ -41,11 +41,11 @@ WFC::WFC(bool periodic_output, int seed,
   : gen(seed), patterns_frequencies(normalize(patterns_frequencies)), seed(seed),
     wave(wave_height, wave_width, patterns_frequencies, seed),
     nb_patterns(propagator.size()),
-    propagator(wave.height, wave.width, periodic_output, propagator) {
-    }
+    propagator(wave.height, wave.width, periodic_output, propagator) {}
 
 std::optional<Array2D<unsigned>> WFC::run() noexcept {
   while (true) {
+
     // Define the value of an undefined cell.
     ObserveStatus result = observe();
 
@@ -55,6 +55,7 @@ std::optional<Array2D<unsigned>> WFC::run() noexcept {
     } else if (result == success) {
       return wave_to_output();
     }
+
     // Propagate the information.
     propagator.propagate(wave);
   }
@@ -98,7 +99,7 @@ WFC::ObserveStatus WFC::observe() noexcept {
     // And define the cell with the pattern.
     for (unsigned k = 0; k < nb_patterns; k++) {
       if (wave.get(argmin, k) != (k == chosen_value)) {
-          propagator.add_to_propagator(argmin / wave.width, argmin % wave.width,
+        propagator.add_to_propagator(argmin / wave.width, argmin % wave.width,
                                      k);
         wave.set(argmin, k, false);
       }

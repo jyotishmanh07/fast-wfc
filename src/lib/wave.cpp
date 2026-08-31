@@ -84,16 +84,18 @@ int Wave::get_min_entropy(std::minstd_rand &gen) const noexcept {
         return -2;
     }
 
+    std::uniform_real_distribution<> dis(0, min_abs_half_plogp);
+
     // The minimum entropy (plus a small noise)
     double min = std::numeric_limits<double>::infinity();
     int argmin = -1;
 
-    //#pragma omp parallel
+    #pragma omp parallel
     {
         double local_min = std::numeric_limits<double>::infinity();
         int local_argmin = -1;
 
-        //#pragma omp for
+        #pragma omp for
         for (unsigned i = 0; i < size; i++) {
 
             // If the cell is decided, we do not compute the entropy (which is equal
@@ -124,7 +126,7 @@ int Wave::get_min_entropy(std::minstd_rand &gen) const noexcept {
             }
         }
 
-        //#pragma omp critical
+        #pragma omp critical
         {
             if(local_min < min || (local_min == min && local_argmin < argmin)) {
                 min = local_min;
@@ -133,7 +135,7 @@ int Wave::get_min_entropy(std::minstd_rand &gen) const noexcept {
         };
     }
 
-    //#pragma omp barrier
+    #pragma omp barrier
     {
         return argmin;
     };

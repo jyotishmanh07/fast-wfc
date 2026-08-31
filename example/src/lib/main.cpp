@@ -111,6 +111,7 @@ int main(int argc, char **argv) {
     if(argc > 5) {
         print = atoi(argv[5]);
     }
+
     std::vector<Tile<unsigned>> tiles;
     std::vector<std::tuple<unsigned, unsigned, unsigned, unsigned>> neighbors;
     switch(tileset) {
