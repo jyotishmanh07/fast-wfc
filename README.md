@@ -1,34 +1,47 @@
-# fast-wfc (mpi)
+# fast-wfc
 
-This is the implementation related to the MPI section of our report, in which we try to partition the wave.  
+An implementation of [Wave Function Collapse](https://github.com/mxgmn/WaveFunctionCollapse) with a focus on performance.
+It was called fast-wfc because at the time it introduced optimizations improving the execution time by an order of magnitude.
 
-The code should build but throw a runtime error when executed.
+[Rust bindings](https://github.com/rickyhan/fastwfc-rs)
 
-# Build
+# Requirements
 
-You first need to build the wfc library. For that go into the root of the project and execute the following commands:
+You need a C++-17 compatible compiler, and CMake installed.
+
+# Install the library
 
 ```
-CC=mpicc CXX=mpicc cmake .
+git clone https://github.com/math-fehr/fast-wfc && cd fast-wfc/
+cmake .
+make install
+```
+
+will install the library `fastwfc` and `fastwfc_static` using CMake:
+
+# Run the examples
+
+```
+cd example/
+cmake .
 make
+./wfc_demo
 ```
 
-After that the library can be used in applications. In our case, you want to use the example program.
+will execute WFC on the examples defined in `example/samples.xml`, and will put the results in `example/results`.
 
-```
-cd example/ 
-CC=mpicc CXX=mpicc cmake .
-make
-mpiexec -n <N> ./wfc_demo_mpi
-```
+# Third-parties library
 
-Note that the program does not work. Building it should work but executing it will result in a runtime error.
+The files in `example/src/include/external/` come from:
+* RapidXML [https://github.com/dwd/rapidxml](https://github.com/dwd/rapidxml)
+* stb Library [https://github.com/nothings/stb](https://github.com/nothings/stb)
 
+# Image samples
 
-# Changes
+The image samples come from [https://github.com/mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)
 
-We refactored major parts of the code. So we state only the most significant changes:
-- Added `src/include/mpi_node.hpp`: Contains MPI node information and custom MPI types. 
-- Modified `src/lib/wave.cpp: get_min_entropy()`: Calculates local minimal entropy and reduces it then over all nodes.
-- Modified `src/lib/propagator.cpp`: Implemented distributed propagate (at least try to). Added a bunch of new private functions for that. 
-- Modified `src/lib/wfc.cpp: observe()`: Adapt function to use new return typ of `get_min_entropy` and only propagates on the correct node.
+# Licence 
+
+Copyright (c) 2018-2019 Mathieu Fehr and Nathanaël Courant.
+
+MIT License, see `LICENSE` for further details.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.9)
-project(wfc_demo_mpi LANGUAGES CXX)
+project(wfc_demo LANGUAGES CXX)
 
 make_directory(results)
 
@@ -20,8 +20,8 @@ find_library( FASTWFC_LIB
     )
 
 add_executable(${PROJECT_NAME} src/lib/main.cpp)
-target_link_libraries(wfc_demo_mpi ${FASTWFC_LIB})
-target_include_directories(wfc_demo_mpi PUBLIC ${INCLUDE_PATH})
+target_link_libraries(wfc_demo ${FASTWFC_LIB})
+target_include_directories(wfc_demo PUBLIC ${INCLUDE_PATH})
 
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/include>)
