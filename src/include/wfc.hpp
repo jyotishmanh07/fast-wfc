@@ -1,12 +1,14 @@
 #ifndef FAST_WFC_WFC_HPP_
 #define FAST_WFC_WFC_HPP_
 
-#include <optional>
 #include <random>
+#include <mpi.h>
+#include <utility>	
 
 #include "utils/array2D.hpp"
 #include "propagator.hpp"
 #include "wave.hpp"
+#include "mpi_node.hpp"
 
 /**
  * Class containing the generic WFC algorithm.
@@ -45,19 +47,22 @@ private:
    */
   Array2D<unsigned> wave_to_output() const noexcept;
 
+  Node mpi_node;
+  unsigned last_picked_node;
+
 public:
   /**
    * Basic constructor initializing the algorithm.
    */
   WFC(bool periodic_output, int seed, std::vector<double> patterns_frequencies,
-      Propagator::PropagatorState propagator, unsigned wave_height,
-      unsigned wave_width)
+      Propagator::PropagatorState propagator, Node mpi_node)
     noexcept;
 
+  ~WFC();
   /**
    * Run the algorithm, and return a result if it succeeded.
    */
-  std::optional<Array2D<unsigned>> run() noexcept;
+  std::pair<bool, Array2D<unsigned>> run() noexcept;
 
   /**
    * Return value of observe.
@@ -76,7 +81,7 @@ public:
   /**
    * Propagate the information of the wave.
    */
-  void propagate() noexcept { propagator.propagate(wave); }
+  //void propagate() noexcept { propagator.propagate(wave); }
 
   /**
    * Remove pattern from cell (i,j).
@@ -88,5 +93,9 @@ public:
     }
   }
 };
+
+void init_types(Node& mpi_node);
+void free_types(Node& mpi_node);
+Node setup_node(bool periodic_output, int seed, unsigned global_wave_height, unsigned global_wave_width); 
 
 #endif // FAST_WFC_WFC_HPP_
